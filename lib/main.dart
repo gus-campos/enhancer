@@ -1,3 +1,5 @@
+import 'package:enhancer/stat_slider.dart';
+import 'package:enhancer/stats_pager.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -7,56 +9,80 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'Enhacer',
       theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.indigoAccent),
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.indigo,
+          brightness: Brightness.light,
+        ),
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: const StatsView(title: 'Stats Page'),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
+class StatsView extends StatefulWidget {
   final String title;
 
+  const StatsView({super.key, required this.title});
+
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<StatsView> createState() => _StatsViewState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  final List<double> _values = [0, 0, 0];
-  final List<Color> _colors = [Colors.yellow, Colors.green, Colors.pinkAccent];
-  final List<String> _labels = ["Alegria", "Esperança", "Viadice"];
+class _StatsViewState extends State<StatsView> {
+  // Stats
+
+  final List<Widget> statsSliders = [
+    StatSlider(label: "Timidez", color: Colors.teal),
+    StatSlider(label: "Raiva", color: Colors.red),
+    StatSlider(label: "Tédio", color: Colors.blueGrey),
+    StatSlider(label: "Medo", color: Colors.deepPurple),
+    StatSlider(label: "Vergonha", color: Colors.pinkAccent),
+    StatSlider(label: "Energia", color: Colors.orange),
+    StatSlider(label: "Alegria", color: Colors.yellow),
+    StatSlider(label: "Tristeza", color: Colors.blue),
+    StatSlider(label: "Empolgação", color: Colors.pink),
+    StatSlider(label: "Depressão", color: Colors.indigo),
+    StatSlider(label: "Ânimo", color: Colors.green),
+    StatSlider(label: "Ansiedade", color: Colors.purple),
+    StatSlider(label: "Estresse", color: Colors.red),
+    StatSlider(label: "Tensão", color: Colors.blueGrey),
+    StatSlider(label: "Frustração", color: Colors.deepOrange),
+    StatSlider(label: "Cansaço", color: Colors.pink),
+  ];
+
+  // Page Controller
+
+  final PageController pageController = PageController();
+
+  void _next() {
+    pageController.nextPage(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.ease,
+    );
+  }
+
+  void _previous() {
+    pageController.previousPage(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.ease,
+    );
+  }
+
+  // ----
+
+  int currentPage = 0;
+
+  final iconSize = 30.0;
+
+  final itemsPerPage = 5;
+
+  int get totalPages => (statsSliders.length / itemsPerPage).ceil();
 
   @override
   Widget build(BuildContext context) {
@@ -65,62 +91,52 @@ class _MyHomePageState extends State<MyHomePage> {
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 100),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: List.generate(_values.length, (index) {
-            return Column(
+      body: Column(
+        children: [
+          Expanded(
+            child: Stack(
               children: [
-                Container(
-                  width: 80,
-                  height: 40,
-                  alignment: Alignment.center, // 👈 centraliza o texto dentro
-                  decoration: BoxDecoration(
-                    color: _colors[index],
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    "${_values[index].toStringAsFixed(0)} %",
-                    style: const TextStyle(fontSize: 20),
-                  ),
-                ),
-                Expanded(
-                  child: RotatedBox(
-                    quarterTurns: -1,
-                    child: SliderTheme(
-                      data: SliderTheme.of(context).copyWith(
-                        trackHeight: 12, // 👈 espessura do slider (padrão é 4)
-                        trackShape: const RoundedRectSliderTrackShape(),
-                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 14),
-                        
-                      ),
-                      child: Slider(
-                        min: 0,
-                        max: 100,
-                        divisions: 10,
-                        value: _values[index],
-                        activeColor: _colors[index],
-                        onChanged: (v) {
-                          setState(() {
-                            _values[index] = v;
-                          });
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-                Container(
-                  child: Text(
-                    _labels[index],
-                    style: const TextStyle(fontSize: 16),
+                Padding(
+                  padding: EdgeInsetsGeometry.only(bottom: 24),
+                  child: StatsPager(
+                    statsSliders: statsSliders,
+                    controller: pageController,
+                    itemsPerPage: 5,
+                    onPageChanged: (index) {
+                      setState(() {
+                        currentPage = index + 1;
+                      });
+                    },
                   ),
                 ),
               ],
-            );
-          }).toList(),
-        ),
+            ),
+          ),
+
+          Divider(height: 0),
+
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                IconButton(
+                  iconSize: iconSize,
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: _previous,
+                ),
+
+                Text("${currentPage} / ${totalPages}", style: TextStyle(fontSize: 18),),
+
+                IconButton(
+                  iconSize: iconSize,
+                  icon: const Icon(Icons.arrow_forward),
+                  onPressed: _next,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
